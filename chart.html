@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Male Role Models in America 1900–2020s</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Source Sans 3',sans-serif;background:#0D0D0D;color:#E8E0D0;min-height:100vh}
+  ::-webkit-scrollbar{width:6px;height:6px}
+  ::-webkit-scrollbar-track{background:#1a1a1a}
+  ::-webkit-scrollbar-thumb{background:#555;border-radius:3px}
+  #header{border-bottom:1px solid #2A2A2A;padding:40px 40px 28px;background:linear-gradient(180deg,#111 0%,#0D0D0D 100%)}
+  #header .label{font-size:11px;letter-spacing:.25em;color:#C8A96E;text-transform:uppercase;margin-bottom:10px;font-weight:600}
+  #header h1{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,48px);font-weight:900;margin-bottom:6px;color:#F0E8D8}
+  #header .sub{font-family:'Playfair Display',serif;font-size:clamp(13px,2vw,20px);color:#888;font-style:italic}
+  #header .count{margin-top:12px;font-size:13px;color:#555}
+  #controls{padding:20px 40px;border-bottom:1px solid #1E1E1E;display:flex;flex-direction:column;gap:14px}
+  .control-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .control-label{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#555;font-weight:600;min-width:80px;flex-shrink:0}
+  #search{background:#1A1A1A;border:1px solid #333;color:#E8E0D0;padding:8px 14px;border-radius:3px;font-family:'Source Sans 3',sans-serif;font-size:13px;outline:none;width:280px}
+  #search:focus{border-color:#C8A96E}
+  #search::placeholder{color:#555}
+  .filter-btn{background:none;border:1px solid #333;color:#999;padding:5px 12px;border-radius:3px;cursor:pointer;font-family:'Source Sans 3',sans-serif;font-size:12px;font-weight:600;letter-spacing:.04em;transition:all .15s}
+  .filter-btn:hover{border-color:#666;color:#ccc}
+  .filter-btn.active{background:#C8A96E;border-color:#C8A96E;color:#0D0D0D}
+  #result-count{color:#444;font-size:12px;padding-left:4px}
+  #table-wrap{overflow-x:auto;padding:0 40px 60px}
+  table{width:100%;border-collapse:collapse;margin-top:24px;min-width:900px}
+  thead tr{border-bottom:2px solid #2A2A2A}
+  th{padding:10px 14px;text-align:left;background:#0D0D0D}
+  .th-btn{background:none;border:none;color:#C8B89A;cursor:pointer;font-family:'Source Sans 3',sans-serif;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;display:flex;align-items:center;gap:5px;padding:0;white-space:nowrap}
+  .th-btn:hover{color:#F0E4C8}
+  .arrow{opacity:.3;font-size:10px}
+  .th-btn.sorted .arrow{opacity:1;color:#C8A96E}
+  tbody tr{border-bottom:1px solid #1C1C1C;transition:background .1s}
+  tbody tr:hover td{background:rgba(255,255,255,.04)}
+  td{padding:11px 14px;font-size:13px;vertical-align:middle}
+  .decade-badge{display:inline-block;padding:2px 9px;border-radius:3px;font-size:11px;font-weight:700;letter-spacing:.05em;color:#fff;white-space:nowrap}
+  .name-cell{font-family:'Playfair Display',serif;font-weight:700;font-size:15px;color:#F0E4C8}
+  .archetype-pill{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
+  .occupation-cell{color:#AAA}
+  .demo-cell{color:#888;font-size:12px}
+  .age-cell{color:#666;white-space:nowrap}
+  .aged-bar-wrap{display:flex;align-items:center;gap:8px}
+  .aged-bar{height:6px;border-radius:3px;min-width:4px}
+  .aged-num{font-weight:700;font-size:13px;width:18px;text-align:right}
+  #no-results{text-align:center;padding:60px 0;color:#444;font-size:15px;display:none}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;padding:16px 40px;border-bottom:1px solid #1E1E1E}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:#777}
+  .legend-dot{width:10px;height:10px;border-radius:50%}
+
+  .arch-warrior{background:#3D1A1A;color:#E87070}
+  .arch-athlete{background:#1A2E3D;color:#70B8E8}
+  .arch-patriarch{background:#2A2A1A;color:#D4C870}
+  .arch-rebel{background:#2A1A2E;color:#C870E8}
+  .arch-selfmade{background:#1A3D2A;color:#70E8A0}
+  .arch-intellectual{background:#1A2A3D;color:#70A8E8}
+  .arch-artist{background:#3D2A1A;color:#E8A870}
+  .arch-spiritual{background:#2E2A1A;color:#D4B870}
+  .arch-community{background:#1A3D3D;color:#70E8D8}
+  .arch-vulnerable{background:#3D1A2E;color:#E870B0}
+  .arch-media{background:#1A1A3D;color:#9090E8}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="label">Men's Mental Health Podcast — Research Reference</div>
+  <h1>Male Role Models in America</h1>
+  <div class="sub">1900–2020s &nbsp;·&nbsp; A Cultural Taxonomy</div>
+  <div class="count" id="total-count"></div>
+</div>
+
+<div id="controls">
+  <div class="control-row">
+    <span class="control-label">Search</span>
+    <input type="text" id="search" placeholder="Names, archetypes, demographics..."/>
+    <span id="result-count"></span>
+  </div>
+  <div class="control-row">
+    <span class="control-label">Decade</span>
+    <div id="decade-filters" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+  </div>
+  <div class="control-row">
+    <span class="control-label">Archetype</span>
+    <div id="archetype-filters" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+  </div>
+  <div class="control-row">
+    <span class="control-label">Aged Score</span>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <span style="font-size:11px;color:#555">Filter minimum:</span>
+      <div id="aged-filters" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+    </div>
+  </div>
+</div>
+
+<div id="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th><button class="th-btn" data-col="decade">Decade <span class="arrow">↕</span></button></th>
+        <th><button class="th-btn" data-col="name">Role Model <span class="arrow">↕</span></button></th>
+        <th><button class="th-btn" data-col="archetype">Archetype <span class="arrow">↕</span></button></th>
+        <th><button class="th-btn" data-col="occupation">Occupation <span class="arrow">↕</span></button></th>
+        <th><button class="th-btn" data-col="demographic">Who Looked Up To Them <span class="arrow">↕</span></button></th>
+        <th><button class="th-btn" data-col="age">Age Range <span class="arrow">↕</span></button></th>
+        <th><button class="th-btn" data-col="aged">How Have They Aged? <span class="arrow">↕</span></button></th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div id="no-results">No results — try a different search or filter.</div>
+</div>
+
+<script>
+const decadeColors={
+  "1900s":"#7C4A2D","1910s":"#5C5C2E","1920s":"#2E5C4A","1930s":"#2E3A5C",
+  "1940s":"#4A2E5C","1950s":"#5C2E3A","1960s":"#B85C00","1970s":"#7B5C00",
+  "1980s":"#003D5C","1990s":"#003D2E","2000s":"#1A1A4A","2010s":"#3A0A2E","2020s":"#0A2A1A"
+};
+const archetypeClass={
+  "The Warrior":"arch-warrior","The Athlete":"arch-athlete","The Patriarch":"arch-patriarch",
+  "The Rebel":"arch-rebel","The Self-Made Man":"arch-selfmade","The Intellectual / Activist":"arch-intellectual",
+  "The Artist / Entertainer":"arch-artist","The Spiritual Leader":"arch-spiritual",
+  "The Community Organizer":"arch-community","The Vulnerable Man":"arch-vulnerable",
+  "The Media Personality":"arch-media"
+};
+
+// aged: 1=reputation destroyed, 10=better than ever
+const data=[
+  // 1900s
+  {decade:"1900s",name:"Theodore Roosevelt",archetype:"The Warrior",occupation:"President / Soldier",demographic:"White mainstream (broad)",age:"20–55",aged:7,agedNote:"Some imperialist/racist stances now noted, but still widely admired"},
+  {decade:"1900s",name:"Bully Sunday (Billy Sunday)",archetype:"The Spiritual Leader",occupation:"Preacher / Evangelist",demographic:"White Protestant working class",age:"18–60",aged:3,agedNote:"Fire-and-brimstone style now seen as manipulative and regressive"},
+  {decade:"1900s",name:"Andrew Carnegie",archetype:"The Self-Made Man",occupation:"Industrialist / Philanthropist",demographic:"White working & middle class",age:"20–55",aged:5,agedNote:"Philanthropy praised; labor exploitation legacy tarnishes him"},
+  {decade:"1900s",name:"W.E.B. Du Bois",archetype:"The Intellectual / Activist",occupation:"Scholar / Activist",demographic:"Black educated class",age:"18–45",aged:9,agedNote:"Legacy has grown enormously; widely taught and celebrated"},
+  {decade:"1900s",name:"Jack Johnson",archetype:"The Rebel",occupation:"Boxer",demographic:"Black men broadly",age:"15–40",aged:9,agedNote:"Posthumous pardon; now seen as a defiant civil rights pioneer"},
+  {decade:"1900s",name:"John L. Sullivan",archetype:"The Athlete",occupation:"Bare-knuckle Boxer",demographic:"White working class (Irish-American)",age:"15–45",aged:5,agedNote:"Mostly forgotten; a relic of a pre-modern sporting era"},
+
+  // 1910s
+  {decade:"1910s",name:"Woodrow Wilson",archetype:"The Patriarch",occupation:"President",demographic:"White educated mainstream",age:"25–65",aged:2,agedNote:"Princeton removed his name from buildings; virulent racist legacy now dominates"},
+  {decade:"1910s",name:"Gen. John Pershing",archetype:"The Warrior",occupation:"General",demographic:"White mainstream",age:"18–50",aged:6,agedNote:"Respected military figure; largely faded from cultural memory"},
+  {decade:"1910s",name:"Samuel Gompers",archetype:"The Community Organizer",occupation:"Union Leader",demographic:"White & immigrant working class",age:"20–55",aged:6,agedNote:"Labor movement reveres him; general public largely unaware of him"},
+  {decade:"1910s",name:"Jack Dempsey",archetype:"The Athlete",occupation:"Boxer",demographic:"White working class",age:"15–40",aged:7,agedNote:"Still regarded as one of boxing's greats"},
+  {decade:"1910s",name:"Charles Chaplin",archetype:"The Artist / Entertainer",occupation:"Actor / Filmmaker",demographic:"White working & middle class (broad)",age:"12–50",aged:8,agedNote:"Genius status intact; later red-scare exile and personal scandals are footnotes"},
+  {decade:"1910s",name:"Booker T. Washington",archetype:"The Self-Made Man",occupation:"Educator / Author",demographic:"Black Americans broadly",age:"20–55",aged:7,agedNote:"Respected but his accommodationism is now critiqued alongside his achievements"},
+
+  // 1920s
+  {decade:"1920s",name:"Babe Ruth",archetype:"The Athlete",occupation:"Baseball Player",demographic:"White mainstream (broad)",age:"10–50",aged:8,agedNote:"Still the gold standard of sporting legend"},
+  {decade:"1920s",name:"Charles Lindbergh",archetype:"The Self-Made Man",occupation:"Aviator",demographic:"White mainstream (broad)",age:"15–50",aged:3,agedNote:"Nazi sympathies and antisemitic speeches have severely damaged his legacy"},
+  {decade:"1920s",name:"Louis Armstrong",archetype:"The Artist / Entertainer",occupation:"Musician",demographic:"Black Americans; jazz culture broadly",age:"15–45",aged:10,agedNote:"Universally revered; legacy only grows with time"},
+  {decade:"1920s",name:"Marcus Garvey",archetype:"The Intellectual / Activist",occupation:"Activist / Publisher",demographic:"Black working class",age:"18–50",aged:8,agedNote:"Hugely influential legacy in Black nationalism and pan-Africanism"},
+  {decade:"1920s",name:"Red Grange",archetype:"The Athlete",occupation:"Football Player",demographic:"White mainstream",age:"12–40",aged:5,agedNote:"Historical footnote for most; foundational to the NFL's growth"},
+  {decade:"1920s",name:"Ernest Hemingway",archetype:"The Rebel",occupation:"Writer",demographic:"White educated men",age:"18–45",aged:6,agedNote:"Literary stature intact; machismo and treatment of women now questioned"},
+
+  // 1930s
+  {decade:"1930s",name:"Franklin D. Roosevelt",archetype:"The Patriarch",occupation:"President",demographic:"White working & middle class (broad)",age:"20–65",aged:7,agedNote:"Japanese internment order casts a shadow; New Deal legacy remains strong"},
+  {decade:"1930s",name:"Joe Louis",archetype:"The Athlete",occupation:"Boxer",demographic:"Black Americans broadly",age:"15–45",aged:9,agedNote:"Beloved and honored; a genuine hero of dignity under oppression"},
+  {decade:"1930s",name:"Jesse Owens",archetype:"The Athlete",occupation:"Track & Field Athlete",demographic:"Black Americans; broad mainstream",age:"10–40",aged:10,agedNote:"Untouchable legacy; Berlin Olympics story only grows more iconic"},
+  {decade:"1930s",name:"Lou Gehrig",archetype:"The Athlete",occupation:"Baseball Player",demographic:"White mainstream (broad)",age:"10–45",aged:10,agedNote:"'Luckiest man alive' speech; grace in illness is timeless"},
+  {decade:"1930s",name:"Huey Long",archetype:"The Patriarch",occupation:"Politician",demographic:"White rural working class (South)",age:"20–60",aged:3,agedNote:"Populist appeal remembered; proto-authoritarian tactics now deeply alarming"},
+  {decade:"1930s",name:"Father Charles Coughlin",archetype:"The Spiritual Leader",occupation:"Radio Priest",demographic:"White Catholic working class",age:"20–65",aged:1,agedNote:"Antisemitic fascist sympathizer; one of history's cautionary media figures"},
+
+  // 1940s
+  {decade:"1940s",name:"Audie Murphy",archetype:"The Warrior",occupation:"Soldier / Actor",demographic:"White mainstream (broad)",age:"16–45",aged:8,agedNote:"Most decorated WWII soldier; his later PTSD advocacy is now also celebrated"},
+  {decade:"1940s",name:"Jackie Robinson",archetype:"The Intellectual / Activist",occupation:"Baseball Player",demographic:"Black Americans; broad mainstream",age:"10–50",aged:10,agedNote:"Permanent icon; legacy only strengthens"},
+  {decade:"1940s",name:"Frank Sinatra",archetype:"The Artist / Entertainer",occupation:"Musician / Actor",demographic:"White (Italian-American / youth)",age:"13–40",aged:7,agedNote:"Mob ties and volatile behavior are known; artistry endures"},
+  {decade:"1940s",name:"Joe DiMaggio",archetype:"The Athlete",occupation:"Baseball Player",demographic:"White (Italian-American / mainstream)",age:"10–50",aged:8,agedNote:"The hitting streak is eternal; mostly untarnished"},
+  {decade:"1940s",name:"Gen. Dwight Eisenhower",archetype:"The Warrior",occupation:"General",demographic:"White mainstream (broad)",age:"18–55",aged:8,agedNote:"His farewell warning about the military-industrial complex looks prophetic today"},
+  {decade:"1940s",name:"Ira Hayes",archetype:"The Warrior",occupation:"Marine / Soldier",demographic:"Native American; broad mainstream",age:"16–45",aged:8,agedNote:"Tragic story of PTSD and neglect now resonates deeply with veterans' advocates"},
+
+  // 1950s
+  {decade:"1950s",name:"Dwight D. Eisenhower",archetype:"The Patriarch",occupation:"President",demographic:"White mainstream (broad)",age:"25–70",aged:7,agedNote:"Widely respected; military-industrial warning and civil rights hesitance both noted"},
+  {decade:"1950s",name:"James Dean",archetype:"The Rebel",occupation:"Actor",demographic:"White youth",age:"13–28",aged:8,agedNote:"Frozen in time; the rebel archetype remains powerful"},
+  {decade:"1950s",name:"Elvis Presley",archetype:"The Rebel",occupation:"Musician / Actor",demographic:"White youth (mainstream)",age:"12–40",aged:6,agedNote:"Cultural appropriation critique has grown; musical legacy undeniable"},
+  {decade:"1950s",name:"Billy Graham",archetype:"The Spiritual Leader",occupation:"Evangelist",demographic:"White Protestant (broad)",age:"20–70",aged:4,agedNote:"Antisemitic remarks on Nixon tapes; association with power politics hurt him"},
+  {decade:"1950s",name:"Willie Mays",archetype:"The Athlete",occupation:"Baseball Player",demographic:"Black Americans; baseball fans broadly",age:"10–40",aged:10,agedNote:"Consensus greatest baseball player ever; completely untarnished"},
+  {decade:"1950s",name:"Thurgood Marshall",archetype:"The Intellectual / Activist",occupation:"Lawyer / Activist",demographic:"Black Americans",age:"20–55",aged:10,agedNote:"Towering legal legacy; reputation only grows"},
+  {decade:"1950s",name:"Hugh Hefner",archetype:"The Rebel",occupation:"Publisher / Entrepreneur",demographic:"White men (broad)",age:"18–55",aged:2,agedNote:"Post-#MeToo revelations about exploitation of women have devastated his legacy"},
+
+  // 1960s
+  {decade:"1960s",name:"Martin Luther King Jr.",archetype:"The Intellectual / Activist",occupation:"Minister / Activist",demographic:"Black Americans; broad mainstream",age:"15–65",aged:10,agedNote:"Among the most revered Americans in history"},
+  {decade:"1960s",name:"John F. Kennedy",archetype:"The Patriarch",occupation:"President",demographic:"White mainstream (broad)",age:"18–65",aged:6,agedNote:"Extramarital affairs and myth vs. reality now widely discussed; still iconic"},
+  {decade:"1960s",name:"Malcolm X",archetype:"The Intellectual / Activist",occupation:"Activist / Minister",demographic:"Black urban men",age:"18–45",aged:9,agedNote:"Reputation has grown massively; nuance of his later evolution now appreciated"},
+  {decade:"1960s",name:"Muhammad Ali",archetype:"The Rebel",occupation:"Boxer",demographic:"Black Americans; broad (youth)",age:"12–45",aged:10,agedNote:"Universally beloved; Vietnam stance now seen as principled and courageous"},
+  {decade:"1960s",name:"Bob Dylan",archetype:"The Artist / Entertainer",occupation:"Musician",demographic:"White youth / educated",age:"15–35",aged:8,agedNote:"Nobel Prize; some grumbling about reclusive nature but legacy is towering"},
+  {decade:"1960s",name:"César Chávez",archetype:"The Community Organizer",occupation:"Activist / Union Leader",demographic:"Latino (broad)",age:"18–55",aged:8,agedNote:"Labor and Latino hero; some criticism of opposition to undocumented workers"},
+  {decade:"1960s",name:"George Wallace",archetype:"The Patriarch",occupation:"Politician",demographic:"White conservative Southerners",age:"20–65",aged:1,agedNote:"Synonymous with violent segregationism; a historical villain to most"},
+
+  // 1970s
+  {decade:"1970s",name:"Bruce Lee",archetype:"The Rebel",occupation:"Actor / Martial Artist",demographic:"Asian American; broad (youth)",age:"10–45",aged:10,agedNote:"Legend status only grows; foundational to martial arts globally"},
+  {decade:"1970s",name:"O.J. Simpson",archetype:"The Athlete",occupation:"Football Player / Actor",demographic:"Black & white mainstream",age:"12–45",aged:1,agedNote:"Murder trial; legacy almost entirely destroyed"},
+  {decade:"1970s",name:"Clint Eastwood",archetype:"The Rebel",occupation:"Actor / Director",demographic:"White mainstream (broad)",age:"18–55",aged:6,agedNote:"Directorial legacy is strong; empty chair RNC moment became a meme"},
+  {decade:"1970s",name:"Muhammad Ali",archetype:"The Intellectual / Activist",occupation:"Boxer",demographic:"Black Americans; broad",age:"15–50",aged:10,agedNote:"See 1960s entry — legacy is immovable"},
+  {decade:"1970s",name:"Harvey Milk",archetype:"The Intellectual / Activist",occupation:"Politician",demographic:"LGBTQ+ community; White progressives",age:"20–50",aged:10,agedNote:"Martyr and icon; Milk Day in California; reputation has only grown"},
+  {decade:"1970s",name:"Johnny Cash",archetype:"The Artist / Entertainer",occupation:"Musician",demographic:"White working class; country fans; later broad",age:"18–60",aged:10,agedNote:"Man in Black legacy transcends genre; American Recordings era made him universal"},
+  {decade:"1970s",name:"Richard Pryor",archetype:"The Artist / Entertainer",occupation:"Comedian",demographic:"Black Americans; broad",age:"18–50",aged:9,agedNote:"Comedy foundation; painful honesty about addiction now seen as ahead of its time"},
+
+  // 1980s
+  {decade:"1980s",name:"Ronald Reagan",archetype:"The Patriarch",occupation:"President",demographic:"White conservative mainstream",age:"25–75",aged:5,agedNote:"AIDS crisis inaction and Iran-Contra damage legacy for half the country; lionized by the other half"},
+  {decade:"1980s",name:"Michael Jordan",archetype:"The Athlete",occupation:"Basketball Player",demographic:"Black Americans; broad mainstream",age:"10–45",aged:9,agedNote:"'The Last Dance' cemented GOAT status; political silence in 80s/90s now questioned"},
+  {decade:"1980s",name:"Bill Cosby",archetype:"The Patriarch",occupation:"Comedian / Actor",demographic:"Black & white mainstream (family audiences)",age:"10–65",aged:1,agedNote:"Sexual assault convictions; one of the most catastrophic legacy collapses in American history"},
+  {decade:"1980s",name:"Arnold Schwarzenegger",archetype:"The Self-Made Man",occupation:"Actor / Bodybuilder",demographic:"White / immigrant men (broad)",age:"14–50",aged:5,agedNote:"Affair and secret child revealed; immigrant success story and environmental advocacy still land"},
+  {decade:"1980s",name:"Bruce Springsteen",archetype:"The Artist / Entertainer",occupation:"Musician",demographic:"White working class (broad)",age:"18–55",aged:9,agedNote:"Legacy is bulletproof; DWI was minor; still the working man's poet"},
+  {decade:"1980s",name:"Magic Johnson",archetype:"The Athlete",occupation:"Basketball Player",demographic:"Black Americans; broad",age:"10–45",aged:9,agedNote:"HIV disclosure made him a public health hero; legacy is extraordinary"},
+  {decade:"1980s",name:"Rush Limbaugh",archetype:"The Media Personality",occupation:"Radio Host",demographic:"White conservative men (broad)",age:"25–70",aged:3,agedNote:"Credited with building modern conservative media; race-baiting and misogyny define his legacy for others"},
+  {decade:"1980s",name:"Eddie Murphy",archetype:"The Artist / Entertainer",occupation:"Comedian / Actor",demographic:"Black Americans; broad mainstream",age:"14–45",aged:7,agedNote:"Comedy genius status intact; some 80s homophobic material now flagged"},
+
+  // 1990s
+  {decade:"1990s",name:"Tupac Shakur",archetype:"The Artist / Entertainer",occupation:"Musician",demographic:"Black & Latino youth; broad",age:"13–35",aged:9,agedNote:"Legacy is mythic; sexual assault charge is less discussed but exists"},
+  {decade:"1990s",name:"Kurt Cobain",archetype:"The Vulnerable Man",occupation:"Musician",demographic:"White youth (Gen X)",age:"13–32",aged:9,agedNote:"Grunge icon; his public pain opened conversations about male mental health that still matter"},
+  {decade:"1990s",name:"Michael Jordan",archetype:"The Athlete",occupation:"Basketball Player",demographic:"Broad mainstream",age:"10–45",aged:9,agedNote:"Peak GOAT era; 'Last Dance' only elevated him"},
+  {decade:"1990s",name:"Tiger Woods",archetype:"The Athlete",occupation:"Golfer",demographic:"Black / Asian / broad",age:"10–50",aged:6,agedNote:"Affairs scandal and injuries knocked him off the pedestal; comeback story partially redeemed him"},
+  {decade:"1990s",name:"Bill Gates",archetype:"The Self-Made Man",occupation:"Entrepreneur / Technologist",demographic:"White / Asian educated men",age:"18–50",aged:5,agedNote:"Divorce, Epstein association, and 'great man' tech-bro mythology all under scrutiny"},
+  {decade:"1990s",name:"Garth Brooks",archetype:"The Artist / Entertainer",occupation:"Musician",demographic:"White rural / Southern / country fans",age:"18–60",aged:7,agedNote:"Still the best-selling solo artist in US history; broadly respected"},
+  {decade:"1990s",name:"Rush Limbaugh",archetype:"The Media Personality",occupation:"Radio Host",demographic:"White conservative men (broad)",age:"25–70",aged:3,agedNote:"See 1980s entry"},
+  {decade:"1990s",name:"Lance Armstrong",archetype:"The Athlete",occupation:"Cyclist",demographic:"White mainstream (broad)",age:"15–55",aged:1,agedNote:"Systematic doping and ruthless destruction of whistleblowers; one of sport's greatest frauds"},
+  {decade:"1990s",name:"Pat Buchanan",archetype:"The Media Personality",occupation:"Political Commentator / Politician",demographic:"White conservative / nationalist men",age:"25–70",aged:3,agedNote:"Paleoconservative nationalism now seen as prescient by some, as proto-fascist by others"},
+  {decade:"1990s",name:"Notorious B.I.G.",archetype:"The Artist / Entertainer",occupation:"Musician",demographic:"Black & Latino youth",age:"13–35",aged:9,agedNote:"Frozen at the peak of his powers; legacy is universally respected in hip-hop"},
+
+  // 2000s
+  {decade:"2000s",name:"Barack Obama",archetype:"The Intellectual / Activist",occupation:"Politician / Senator",demographic:"Black Americans; progressive broad",age:"18–55",aged:8,agedNote:"Some criticism from left on drone policy and Wall St; broadly seen as dignified and effective"},
+  {decade:"2000s",name:"LeBron James",archetype:"The Athlete",occupation:"Basketball Player",demographic:"Black Americans; broad",age:"10–45",aged:9,agedNote:"GOAT conversation, school-building, activism; one of the most respected athletes alive"},
+  {decade:"2000s",name:"George W. Bush",archetype:"The Patriarch",occupation:"President",demographic:"White conservative mainstream",age:"25–75",aged:4,agedNote:"Iraq War and WMD failure define him for many; Trump era made him look 'normal' by comparison"},
+  {decade:"2000s",name:"Jon Stewart",archetype:"The Media Personality",occupation:"Comedian / TV Host",demographic:"White educated left-leaning men",age:"18–50",aged:8,agedNote:"Takedown of Crossfire is legendary; return to The Daily Show was well-received"},
+  {decade:"2000s",name:"Eminem",archetype:"The Vulnerable Man",occupation:"Musician",demographic:"White working class youth; broad",age:"13–40",aged:7,agedNote:"Homophobic early lyrics revisited; addiction recovery and musical longevity still impress"},
+  {decade:"2000s",name:"Lance Armstrong",archetype:"The Athlete",occupation:"Cyclist",demographic:"White mainstream (broad)",age:"15–55",aged:1,agedNote:"See 1990s entry — total collapse"},
+  {decade:"2000s",name:"Tony Hawk",archetype:"The Rebel",occupation:"Skateboarder",demographic:"White youth; skate/action sports culture",age:"10–35",aged:9,agedNote:"Universally beloved; built an empire and stayed humble"},
+  {decade:"2000s",name:"50 Cent",archetype:"The Self-Made Man",occupation:"Musician / Entrepreneur",demographic:"Black & Latino youth; broad",age:"13–40",aged:6,agedNote:"Business acumen still respected; some legal and personal controversies"},
+  {decade:"2000s",name:"Glenn Beck",archetype:"The Media Personality",occupation:"TV / Radio Host",demographic:"White conservative men",age:"25–65",aged:3,agedNote:"Chalkboard conspiracy era; later criticized Trump which alienated his base; largely marginalized"},
+  {decade:"2000s",name:"Post-9/11 First Responders",archetype:"The Warrior",occupation:"Firefighter / Soldier",demographic:"White / broad mainstream",age:"16–60",aged:9,agedNote:"Respect for 9/11 first responders has only deepened; healthcare fight made them heroes twice over"},
+
+  // 2010s
+  {decade:"2010s",name:"Barack Obama",archetype:"The Patriarch",occupation:"President",demographic:"Black Americans; progressive broad",age:"18–65",aged:8,agedNote:"See 2000s entry"},
+  {decade:"2010s",name:"LeBron James",archetype:"The Community Organizer",occupation:"Basketball Player",demographic:"Black Americans; broad",age:"10–50",aged:9,agedNote:"See 2000s entry"},
+  {decade:"2010s",name:"Kendrick Lamar",archetype:"The Intellectual / Activist",occupation:"Musician",demographic:"Black Americans; broad",age:"15–45",aged:10,agedNote:"Pulitzer Prize; Drake beef; universally regarded as a generational artist"},
+  {decade:"2010s",name:"Jordan Peterson",archetype:"The Patriarch",occupation:"Psychologist / Author",demographic:"White disaffected young men (broad conservative)",age:"16–50",aged:5,agedNote:"Filled a genuine void of male guidance; addiction, health crises, and escalating positions have complicated his image"},
+  {decade:"2010s",name:"Joe Rogan",archetype:"The Media Personality",occupation:"Podcaster / Comedian",demographic:"White men broadly; blue collar; anti-establishment",age:"18–55",aged:6,agedNote:"Biggest podcast on Earth; COVID misinformation and N-word controversy cost him some; base is loyal"},
+  {decade:"2010s",name:"PewDiePie (Felix Kjellberg)",archetype:"The Media Personality",occupation:"YouTuber",demographic:"White / broad youth (gaming culture)",age:"10–30",aged:5,agedNote:"Antisemitic incidents damaged him seriously; still largest individual YouTube channel for years"},
+  {decade:"2010s",name:"Dwayne 'The Rock' Johnson",archetype:"The Self-Made Man",occupation:"Actor / Entertainer",demographic:"Broad / Latino",age:"14–55",aged:8,agedNote:"Relentless positivity has worn thin for some; still broadly loved"},
+  {decade:"2010s",name:"Tucker Carlson",archetype:"The Media Personality",occupation:"TV Host / Political Commentator",demographic:"White conservative men (broad)",age:"20–70",aged:4,agedNote:"Fox firing and Putin interview sharply divided his audience; still influential on the right"},
+  {decade:"2010s",name:"Ben Shapiro",archetype:"The Media Personality",occupation:"Political Commentator / Author",demographic:"White conservative young men",age:"16–50",aged:5,agedNote:"Built a media empire; 'facts don't care about your feelings' ethos has both fervent fans and critics"},
+  {decade:"2010s",name:"Bad Bunny",archetype:"The Rebel",occupation:"Musician",demographic:"Latino (broad)",age:"14–40",aged:8,agedNote:"Challenged gender norms in reggaeton; genuinely beloved across Latino communities"},
+  {decade:"2010s",name:"Elon Musk (early)",archetype:"The Self-Made Man",occupation:"Entrepreneur",demographic:"White / Asian educated / tech culture",age:"18–55",aged:4,agedNote:"Acquisition of Twitter/X and political turn have polarized his image dramatically"},
+  {decade:"2010s",name:"Kevin Love / DeMar DeRozan",archetype:"The Vulnerable Man",occupation:"Basketball Players",demographic:"Black & white men broadly",age:"15–45",aged:9,agedNote:"Pioneering male vulnerability in sports; their openness has only been validated by time"},
+
+  // 2020s
+  {decade:"2020s",name:"LeBron James",archetype:"The Community Organizer",occupation:"Basketball Player / Executive",demographic:"Black Americans; broad",age:"14–55",aged:9,agedNote:"See prior entries — legacy is ironclad"},
+  {decade:"2020s",name:"Joe Rogan",archetype:"The Media Personality",occupation:"Podcaster",demographic:"White men broadly; anti-establishment",age:"18–60",aged:6,agedNote:"See 2010s entry"},
+  {decade:"2020s",name:"Andrew Tate",archetype:"The Patriarch",occupation:"Internet Personality",demographic:"Young men (disaffected / broad youth)",age:"13–35",aged:2,agedNote:"Human trafficking and rape charges in Romania; became a symbol of toxic masculinity at its most dangerous"},
+  {decade:"2020s",name:"Pedro Pascal",archetype:"The Vulnerable Man",occupation:"Actor",demographic:"Latino / broad",age:"18–55",aged:9,agedNote:"'Internet daddy' warmth and emotional openness have made him a genuinely positive masculine figure"},
+  {decade:"2020s",name:"Kendrick Lamar",archetype:"The Intellectual / Activist",occupation:"Musician",demographic:"Black Americans; broad",age:"14–50",aged:10,agedNote:"Super Bowl; Drake battle; now arguably the most respected artist in America"},
+  {decade:"2020s",name:"Bad Bunny",archetype:"The Rebel",occupation:"Musician",demographic:"Latino / broad",age:"14–45",aged:9,agedNote:"Consistently challenges machismo; global superstar"},
+  {decade:"2020s",name:"DeMar DeRozan",archetype:"The Vulnerable Man",occupation:"Basketball Player",demographic:"Black Americans; broad",age:"15–50",aged:9,agedNote:"Quiet, consistent advocate for mental health; respected across communities"},
+  {decade:"2020s",name:"Elon Musk (later)",archetype:"The Patriarch",occupation:"Entrepreneur / Political Figure",demographic:"White conservative / tech / anti-establishment men",age:"18–60",aged:3,agedNote:"DOGE, political alignment with far right, and erratic Twitter behavior have dramatically split his image"},
+  {decade:"2020s",name:"Tucker Carlson",archetype:"The Media Personality",occupation:"Political Commentator",demographic:"White conservative men",age:"20–70",aged:4,agedNote:"See 2010s entry"},
+  {decade:"2020s",name:"Trevor Noah",archetype:"The Intellectual / Activist",occupation:"Comedian / Author",demographic:"Black / POC / progressive broad",age:"18–55",aged:8,agedNote:"Left Daily Show gracefully; writing and touring career well-received"},
+  {decade:"2020s",name:"MrBeast (Jimmy Donaldson)",archetype:"The Self-Made Man",occupation:"YouTuber / Entrepreneur",demographic:"Youth broadly (cross-demographic)",age:"8–30",aged:7,agedNote:"Philanthropic content is massive; some controversy about workplace conditions; still the dominant creator"},
+  {decade:"2020s",name:"Theo Von",archetype:"The Vulnerable Man",occupation:"Comedian / Podcaster",demographic:"White working class men; broad male audience",age:"18–50",aged:8,agedNote:"Openly discusses addiction and mental health with humor; resonates deeply with men who feel unheard"},
+];
+
+const allArchetypes=[...new Set(data.map(d=>d.archetype))].sort();
+const allDecades=["All",...new Set(data.map(d=>d.decade))];
+let activeDecade="All", activeArchetype="All", searchVal="", sortCol="decade", sortDir="asc", minAged=0;
+
+document.getElementById("total-count").textContent=`${data.length} figures across ${allDecades.length-1} decades`;
+
+function buildFilters(container,items,getter,setter){
+  items.forEach(item=>{
+    const btn=document.createElement("button");
+    btn.className="filter-btn"+(item===items[0]?" active":"");
+    btn.textContent=item;
+    btn.addEventListener("click",()=>{
+      setter(item);
+      container.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    });
+    container.appendChild(btn);
+  });
+}
+buildFilters(document.getElementById("decade-filters"),allDecades,()=>activeDecade,v=>activeDecade=v);
+buildFilters(document.getElementById("archetype-filters"),["All",...allArchetypes],()=>activeArchetype,v=>activeArchetype=v);
+
+// Aged score filters
+const agedFilterEl=document.getElementById("aged-filters");
+[{label:"All",val:0},{label:"5+",val:5},{label:"7+",val:7},{label:"9+",val:9}].forEach(item=>{
+  const btn=document.createElement("button");
+  btn.className="filter-btn"+(item.val===0?" active":"");
+  btn.textContent=item.label;
+  btn.addEventListener("click",()=>{
+    minAged=item.val;
+    agedFilterEl.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    render();
+  });
+  agedFilterEl.appendChild(btn);
+});
+// Also add "show fallen (1-3)" button
+const fallenBtn=document.createElement("button");
+fallenBtn.className="filter-btn";
+fallenBtn.textContent="Show Fallen (1–3)";
+fallenBtn.dataset.fallen="true";
+fallenBtn.addEventListener("click",()=>{
+  agedFilterEl.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+  fallenBtn.classList.add("active");
+  minAged=-1; // special flag
+  render();
+});
+agedFilterEl.appendChild(fallenBtn);
+
+document.getElementById("search").addEventListener("input",e=>{searchVal=e.target.value;render();});
+
+document.querySelectorAll(".th-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const col=btn.dataset.col;
+    if(sortCol===col) sortDir=sortDir==="asc"?"desc":"asc";
+    else{sortCol=col;sortDir="asc";}
+    document.querySelectorAll(".th-btn").forEach(b=>{b.classList.remove("sorted");b.querySelector(".arrow").textContent="↕";});
+    btn.classList.add("sorted");
+    btn.querySelector(".arrow").textContent=sortDir==="asc"?"↑":"↓";
+    render();
+  });
+});
+
+function agedColor(n){
+  if(n<=2) return"#E85555";
+  if(n<=4) return"#E89055";
+  if(n<=6) return"#D4C855";
+  if(n<=8) return"#80C855";
+  return"#40D870";
+}
+
+function render(){
+  let rows=data;
+  if(activeDecade!=="All") rows=rows.filter(r=>r.decade===activeDecade);
+  if(activeArchetype!=="All") rows=rows.filter(r=>r.archetype===activeArchetype);
+  if(minAged===-1) rows=rows.filter(r=>r.aged<=3);
+  else if(minAged>0) rows=rows.filter(r=>r.aged>=minAged);
+  if(searchVal.trim()){
+    const q=searchVal.toLowerCase();
+    rows=rows.filter(r=>r.name.toLowerCase().includes(q)||r.archetype.toLowerCase().includes(q)||r.occupation.toLowerCase().includes(q)||r.demographic.toLowerCase().includes(q)||r.agedNote.toLowerCase().includes(q));
+  }
+  rows=[...rows].sort((a,b)=>{
+    let av=a[sortCol],bv=b[sortCol];
+    if(sortCol==="aged") return sortDir==="asc"?av-bv:bv-av;
+    av=String(av||"");bv=String(bv||"");
+    return sortDir==="asc"?av.localeCompare(bv):bv.localeCompare(av);
+  });
+  const tbody=document.getElementById("tbody");
+  tbody.innerHTML="";
+  rows.forEach(row=>{
+    const cls=archetypeClass[row.archetype]||"arch-intellectual";
+    const color=agedColor(row.aged);
+    const barWidth=Math.max(4,row.aged*20);
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td><span class="decade-badge" style="background:${decadeColors[row.decade]||'#333'}">${row.decade}</span></td>
+      <td class="name-cell">${row.name}</td>
+      <td><span class="archetype-pill ${cls}">${row.archetype}</span></td>
+      <td class="occupation-cell">${row.occupation}</td>
+      <td class="demo-cell">${row.demographic}</td>
+      <td class="age-cell">${row.age}</td>
+      <td>
+        <div class="aged-bar-wrap" title="${row.agedNote}">
+          <span class="aged-num" style="color:${color}">${row.aged}</span>
+          <div class="aged-bar" style="width:${barWidth}px;background:${color}"></div>
+          <span style="font-size:11px;color:#555;font-style:italic;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${row.agedNote}</span>
+        </div>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById("result-count").textContent=`${rows.length} results`;
+  document.getElementById("no-results").style.display=rows.length===0?"block":"none";
+}
+
+render();
+</script>
+</body>
+</html>
